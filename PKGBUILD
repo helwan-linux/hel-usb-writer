@@ -1,52 +1,48 @@
-# Maintainer: Your Name <your.email@example.com>
+# Maintainer: Saeed Badreldin <your.email@example.com>
 pkgname=hel-usb-writer
-pkgver=1.0 # تم التغيير إلى 0.1 لأنه لا يوجد إصدار v1.0.0 على GitHub، هذا للاصدارات التجريبية
-pkgrel=0
-pkgdesc="A simple tool to write ISO images to USB drives with checksum verification."
-arch=('x86_64')
-url="https://github.com/helwan-linux/$pkgname" # رابط مشروعك على GitHub
-license=('MIT') # يرجى التأكد من أنك تستخدم ترخيص MIT أو قم بتغييره حسب ترخيص مشروعك
+pkgver=2.0
+pkgrel=1
+pkgdesc="Safe USB ISO writer with SHA-256 check and read-back verification (Helwan Linux)"
+arch=('any')
+url="https://github.com/helwan-linux/$pkgname"
+license=('MIT')
+depends=('python' 'python-pyqt5' 'util-linux' 'polkit')
+optdepends=('udisks2: eject the drive when finished')
+source=("$pkgname-$pkgver.tar.gz::https://github.com/helwan-linux/$pkgname/archive/main.tar.gz")
+sha256sums=('SKIP')   # replace with a tagged release + real checksum before publishing
 
-# التبعيات (البرامج الأخرى التي يحتاجها تطبيقك للعمل)
-depends=('python' 'python-pyqt5' 'coreutils' 'util-linux' 'polkit')
-
-# المصدر: رابط ملف tarball للفرع الرئيسي (main) من GitHub
-# هذا الرابط هو الذي يعمل دائمًا لمحتويات الفرع الرئيسي
-source=("https://github.com/helwan-linux/$pkgname/archive/main.tar.gz")
-sha256sums=('SKIP') # استخدم 'SKIP' إذا كنت لا ترغب في التحقق من التجزئة، أو قم بتوليدها لاحقاً
-
-# دالة build(): لا تحتاج عادةً لشيء لسكربتات بايثون البسيطة
-build() {
-  return 0
+check() {
+  cd "$srcdir/$pkgname-main"
+  python -I tests/test_core.py
 }
 
-# دالة package(): تقوم بتثبيت الملفات إلى هيكل الدليل الوهمي (pkgdir)
 package() {
-  # إنشاء مجلدات الوجهة المطلوبة
-  install -d "$pkgdir/usr/bin/"
-  install -d "$pkgdir/usr/share/pixmaps/"
-  install -d "$pkgdir/usr/share/applications/"
+  cd "$srcdir/$pkgname-main"
+  local src=HelwanUSBWriter
+  local lib="$pkgdir/usr/lib/helwan-usb-writer"
 
-  # تثبيت سكربت البايثون وجعله قابلاً للتنفيذ
-  # المسار الصحيح: $srcdir/hel-usb-writer-main/HelwanUSBWriter/helwan_usb_writer.py
-  # (حيث 'hel-usb-writer-main' هو المجلد الذي يتم فك ضغط المصدر فيه من GitHub's main branch tarball)
-  install -m 755 "$srcdir/$pkgname-main/HelwanUSBWriter/helwan_usb_writer.py" "$pkgdir/usr/bin/helwan_usb_writer.py"
+  # code (root-owned directory: the privileged helper is only ever loaded from here)
+  install -Dm644 "$src/helwan_usb_core.py"   "$lib/helwan_usb_core.py"
+  install -Dm755 "$src/helwan_usb_helper.py" "$lib/helwan-usb-helper"
+  install -Dm755 "$src/helwan_usb_writer.py" "$lib/helwan_usb_writer.py"
+  # the helper imports helwan_usb_core from its own directory
+  install -d "$pkgdir/usr/bin"
+  ln -s /usr/lib/helwan-usb-writer/helwan_usb_writer.py "$pkgdir/usr/bin/helwan-usb-writer"
+  ln -s /usr/lib/helwan-usb-writer/helwan_usb_writer.py "$pkgdir/usr/bin/helwan_usb_writer.py"  # old name
 
-  # تثبيت الأيقونة
-  # المسار الصحيح: $srcdir/hel-usb-writer-main/HelwanUSBWriter/helwan-usb.png
-  install -m 644 "$srcdir/$pkgname-main/HelwanUSBWriter/helwan-usb.png" "$pkgdir/usr/share/pixmaps/helwan-usb.png"
+  # polkit action for the helper
+  install -Dm644 "$src/com.helwan.usbwriter.policy" \
+    "$pkgdir/usr/share/polkit-1/actions/com.helwan.usbwriter.policy"
 
-  # إنشاء ملف .desktop مباشرة داخل دالة package()
-  cat > "$pkgdir/usr/share/applications/helwan_usb_iso_writer.desktop" << EOF
-[Desktop Entry]
-Name=Helwan USB ISO Writer
-Comment=A simple tool to write ISO images to USB drives
-Exec=sh -c "python3 /usr/bin/helwan_usb_writer.py"
-Icon=/usr/share/pixmaps/helwan-usb.png
-Terminal=false
-Type=Application
-Categories=System;Utility;
-Keywords=usb;iso;writer;bootable;checksum;
-StartupNotify=true
-EOF
+  # desktop entry + icons
+  install -Dm644 "$src/helwan-usb-writer.desktop" \
+    "$pkgdir/usr/share/applications/helwan-usb-writer.desktop"
+  for s in 32 48 64 128 256 512; do
+    install -Dm644 "$src/icons/helwan-usb-$s.png" \
+      "$pkgdir/usr/share/icons/hicolor/${s}x${s}/apps/helwan-usb-writer.png"
+  done
+  install -Dm644 "$src/icons/helwan-usb-256.png" "$pkgdir/usr/share/pixmaps/helwan-usb.png"
+
+  install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+  install -Dm644 LICENSE   "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }

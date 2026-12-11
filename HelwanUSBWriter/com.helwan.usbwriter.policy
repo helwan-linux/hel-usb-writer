@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1.0/policyconfig.dtd">
+<policyconfig>
+  <vendor>Helwan Linux</vendor>
+  <vendor_url>https://github.com/helwan-linux/hel-usb-writer</vendor_url>
+
+  <action id="com.helwan.usbwriter.write">
+    <description>Write a disk image to a USB drive</description>
+    <description xml:lang="ar">كتابة صورة قرص على فلاشة USB</description>
+    <message>Authentication is required to write an image to a USB drive (all data on it will be erased)</message>
+    <message xml:lang="ar">مطلوب إدخال كلمة المرور لكتابة صورة على فلاشة USB (كل البيانات عليها ستُمسح)</message>
+    <icon_name>helwan-usb-writer</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/helwan-usb-writer/helwan-usb-helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.allow_gui">false</annotate>
+  </action>
+</policyconfig>

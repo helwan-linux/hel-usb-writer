@@ -1,0 +1,4 @@
+#!/bin/bash
+# fake pkexec for GUI tests: run helper with the device lookup patched to accept a plain file
+shift  # drop helper path
+exec python3 -I "$(dirname "$0")/../gui_harness.py" "$@"

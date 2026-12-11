@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Helwan USB ISO Writer
+Name[ar]=هلوان لكتابة ISO على USB
+Comment=Write ISO images to USB drives safely, with checksum and read-back verification
+Comment[ar]=اكتب صور ISO على فلاشات USB بأمان مع التحقق من الـ checksum وقراءة البيانات بعد الكتابة
+Exec=helwan-usb-writer %f
+Icon=helwan-usb-writer
+Terminal=false
+Categories=System;Utility;
+MimeType=application/x-cd-image;application/x-iso9660-image;
+Keywords=usb;iso;writer;bootable;checksum;flash;فلاشة;
+StartupNotify=true
+StartupWMClass=helwan-usb-writer
